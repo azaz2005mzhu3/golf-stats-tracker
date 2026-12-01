@@ -1,0 +1,292 @@
+import {
+  validateRound,
+  normalizeRound,
+  roundStatistics,
+  recentStatistics,
+  formatPercent
+} from "./statistics.js";
+
+const STORAGE_KEY = "golf-stats-tracker.rounds.v1";
+const form = document.querySelector("#round-form");
+const roundList = document.querySelector("#round-list");
+const emptyState = document.querySelector("#empty-state");
+const analyzeButton = document.querySelector("#analyze-button");
+const analysisOutput = document.querySelector("#analysis-output");
+const analysisPrompt = document.querySelector("#analysis-prompt");
+const recentSummary = document.querySelector("#recent-summary");
+const cancelEditButton = document.querySelector("#cancel-edit-button");
+let rounds = loadRounds();
+let analysisPending = false;
+
+function loadRounds() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(stored) ? stored : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRounds() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(rounds));
+}
+
+function getSortedRounds() {
+  return [...rounds].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+function createTextElement(tag, className, text) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  element.textContent = text;
+  return element;
+}
+
+function renderRounds() {
+  const sorted = getSortedRounds();
+  roundList.replaceChildren();
+  emptyState.hidden = sorted.length > 0;
+  analyzeButton.disabled = sorted.length === 0 || analysisPending;
+  analysisPrompt.hidden = sorted.length > 0;
+
+  if (sorted.length > 0) {
+    const recent = sorted.slice(0, 5);
+    const stats = recentStatistics(recent);
+    recentSummary.textContent =
+      `${recent.length} recent round${recent.length === 1 ? "" : "s"}: ` +
+      `fairways ${formatPercent(stats.fairwayRate)}, GIR ${formatPercent(stats.girRate)}, ` +
+      `putts per hole ${stats.puttsPerHole?.toFixed(2) ?? "N/A"}, ` +
+      `${stats.shortPuttsMissed} missed putts from within 5 feet.`;
+  } else {
+    recentSummary.textContent = "";
+  }
+
+  for (const round of sorted) {
+    const stats = roundStatistics(round);
+    const card = document.createElement("article");
+    card.className = "round-card";
+
+    const header = document.createElement("div");
+    header.className = "round-card-header";
+    const title = createTextElement("h3", "", round.courseName);
+    const actions = document.createElement("div");
+    actions.className = "round-card-actions";
+    const edit = createTextElement("button", "", "Edit");
+    edit.type = "button";
+    edit.addEventListener("click", () => startEdit(round));
+    const remove = createTextElement("button", "", "Delete");
+    remove.type = "button";
+    remove.addEventListener("click", () => deleteRound(round.id));
+    actions.append(edit, remove);
+    header.append(title, actions);
+
+    const dateLine = createTextElement("p", "", `${round.date} · ${round.holeCount} holes`);
+    const statGrid = document.createElement("div");
+    statGrid.className = "stat-grid";
+    const statsData = [
+      ["Fairway rate", `${round.fairwaysHit}/${round.fairwayOpportunities} (${formatPercent(stats.fairwayRate)})`],
+      ["GIR", `${round.girCount}/${round.holeCount} (${formatPercent(stats.girRate)})`],
+      ["Putts per hole", stats.puttsPerHole.toFixed(2)],
+      ["Missed from within 5 ft", String(round.shortPuttsMissed)]
+    ];
+    for (const [label, value] of statsData) {
+      const stat = document.createElement("div");
+      stat.className = "stat";
+      stat.append(createTextElement("span", "stat-label", label),
+        createTextElement("strong", "", value));
+      statGrid.append(stat);
+    }
+
+    card.append(header, dateLine, statGrid);
+    roundList.append(card);
+  }
+}
+
+function clearErrors() {
+  for (const error of document.querySelectorAll(".field-error")) error.textContent = "";
+  for (const input of form.querySelectorAll("input")) input.removeAttribute("aria-invalid");
+}
+
+function readForm() {
+  const values = {};
+  for (const input of form.querySelectorAll("input[name]")) values[input.name] = input.value;
+  return values;
+}
+
+function showErrors(errors) {
+  clearErrors();
+  for (const [field, message] of Object.entries(errors)) {
+    const error = document.querySelector(`[data-error-for="${field}"]`);
+    const input = form.elements[field];
+    if (error) error.textContent = message;
+    if (input) input.setAttribute("aria-invalid", "true");
+  }
+  form.querySelector('[aria-invalid="true"]')?.focus();
+}
+
+function resetForm() {
+  form.reset();
+  document.querySelector("#round-id").value = "";
+  document.querySelector("#form-heading").textContent = "Add a round";
+  cancelEditButton.hidden = true;
+  clearErrors();
+}
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const values = readForm();
+  const errors = validateRound(values);
+  if (Object.keys(errors).length > 0) {
+    showErrors(errors);
+    return;
+  }
+
+  const existingId = document.querySelector("#round-id").value;
+  const round = normalizeRound(values, existingId || undefined);
+  if (existingId) {
+    rounds = rounds.map((item) => item.id === existingId ? round : item);
+  } else {
+    rounds.push(round);
+  }
+  saveRounds();
+  resetForm();
+  renderRounds();
+});
+
+function startEdit(round) {
+  document.querySelector("#round-id").value = round.id;
+  document.querySelector("#form-heading").textContent = "Edit round";
+  cancelEditButton.hidden = false;
+  for (const [field, value] of Object.entries(round)) {
+    if (form.elements[field]) form.elements[field].value = value;
+  }
+  clearErrors();
+  document.querySelector("#round-entry").scrollIntoView({ behavior: "smooth", block: "start" });
+  form.elements.date.focus();
+}
+
+function deleteRound(id) {
+  const round = rounds.find((item) => item.id === id);
+  if (!round || !window.confirm(`Delete the round at ${round.courseName}?`)) return;
+  rounds = rounds.filter((item) => item.id !== id);
+  saveRounds();
+  if (document.querySelector("#round-id").value === id) resetForm();
+  renderRounds();
+  analysisOutput.replaceChildren();
+}
+
+cancelEditButton.addEventListener("click", resetForm);
+document.querySelector("#new-round-button").addEventListener("click", () => {
+  resetForm();
+  document.querySelector("#round-entry").scrollIntoView({ behavior: "smooth", block: "start" });
+  form.elements.date.focus();
+});
+
+function setLoading() {
+  analysisPending = true;
+  analyzeButton.disabled = true;
+  analyzeButton.textContent = "Analyzing...";
+  analysisOutput.className = "analysis-output loading";
+  analysisOutput.textContent = "Analyzing the most recent rounds. Saved records remain available.";
+  renderRounds();
+}
+
+function setIdle() {
+  analysisPending = false;
+  analyzeButton.textContent = "Analyze recent rounds";
+  renderRounds();
+}
+
+function renderAnalysisError(message, canRetry = true) {
+  analysisOutput.className = "analysis-output";
+  analysisOutput.replaceChildren();
+  const error = document.createElement("div");
+  error.className = "analysis-error";
+  error.append(createTextElement("p", "", message));
+  if (canRetry) {
+    const retry = createTextElement("button", "primary-button", "Retry analysis");
+    retry.type = "button";
+    retry.addEventListener("click", analyzeRounds);
+    error.append(retry);
+  }
+  analysisOutput.append(error);
+}
+
+function renderAnalysis(text, truncated) {
+  analysisOutput.className = "analysis-output";
+  analysisOutput.replaceChildren();
+  const result = document.createElement("div");
+  result.className = "analysis-result";
+
+  if (truncated) {
+    result.append(createTextElement(
+      "p",
+      "truncated-note",
+      "Incomplete response: the model service reported a truncated answer. Retry to request a complete response."
+    ));
+  }
+
+  const lines = String(text).split(/\n+/);
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    const heading = /^#{1,3}\s+/.test(trimmed);
+    const bullet = /^[-*]\s+/.test(trimmed);
+    const clean = trimmed.replace(/^#{1,3}\s+/, "").replace(/^[-*]\s+/, "");
+    result.append(createTextElement(heading ? "h3" : "p", "", bullet ? `• ${clean}` : clean));
+  }
+  analysisOutput.append(result);
+}
+
+async function analyzeRounds() {
+  if (analysisPending) return;
+  const selected = getSortedRounds().slice(0, 5);
+  if (selected.length === 0) {
+    renderAnalysisError("Add a round before requesting analysis.");
+    return;
+  }
+
+  const payloadRounds = selected.map((round) => {
+    const stats = roundStatistics(round);
+    return { ...round, statistics: stats };
+  });
+  const recent = recentStatistics(selected);
+
+  setLoading();
+  try {
+    const response = await fetch("/api/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        rounds: payloadRounds,
+        recentStatistics: recent
+      })
+    });
+
+    if (!response.ok) {
+      let message = "The analysis request failed. Your saved rounds are still available.";
+      try {
+        const body = await response.json();
+        if (body?.error) message = body.error;
+      } catch {}
+      renderAnalysisError(message);
+      return;
+    }
+
+    let body;
+    try {
+      body = await response.json();
+    } catch {
+      renderAnalysisError("The server returned an unreadable response. Retry the analysis.");
+      return;
+    }
+    renderAnalysis(body.analysis || "No analysis was returned. Please retry.", Boolean(body.truncated));
+  } catch {
+    renderAnalysisError("The network request failed. Check your connection and retry.");
+  } finally {
+    setIdle();
+  }
+}
+
+analyzeButton.addEventListener("click", analyzeRounds);
+renderRounds();

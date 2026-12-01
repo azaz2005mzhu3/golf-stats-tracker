@@ -1,0 +1,95 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  validateRound,
+  normalizeRound,
+  roundStatistics,
+  recentStatistics,
+  formatPercent
+} from "../src/statistics.js";
+
+function validRound(overrides = {}) {
+  return {
+    date: "2026-11-20",
+    courseName: "Test Course",
+    holeCount: "18",
+    fairwaysHit: "7",
+    fairwayOpportunities: "14",
+    girCount: "10",
+    totalPutts: "32",
+    shortPuttsMissed: "3",
+    ...overrides
+  };
+}
+
+test("accepts a valid round and does not cap short putts", () => {
+  const values = validRound({
+    shortPuttsMissed: "24",
+    holeCount: "9",
+    girCount: "4"
+  });
+  assert.deepEqual(validateRound(values), {});
+  assert.equal(normalizeRound(values, "round-1").shortPuttsMissed, 24);
+});
+
+test("rejects invalid required and relational values", () => {
+  const errors = validateRound(validRound({
+    courseName: " ",
+    holeCount: "18",
+    fairwaysHit: "15",
+    fairwayOpportunities: "14",
+    girCount: "19"
+  }));
+  assert.ok(errors.courseName);
+  assert.ok(errors.fairwaysHit);
+  assert.ok(errors.girCount);
+  assert.ok(validateRound(validRound({ holeCount: "0" })).holeCount);
+});
+
+test("does not require 9 or 18 holes", () => {
+  assert.deepEqual(validateRound(validRound({ holeCount: "12" })), {});
+});
+
+test("uses entered fairway denominator and normalized putts", () => {
+  const round = normalizeRound(validRound({
+    holeCount: "9",
+    fairwaysHit: "3",
+    fairwayOpportunities: "5",
+    girCount: "4",
+    totalPutts: "17"
+  }), "round-1");
+  const stats = roundStatistics(round);
+  assert.equal(stats.fairwayRate, 0.6);
+  assert.equal(stats.girRate, 4 / 9);
+  assert.equal(stats.puttsPerHole, 17 / 9);
+});
+
+test("combines recent rates instead of averaging percentages", () => {
+  const nine = normalizeRound(validRound({
+    holeCount: "9",
+    fairwaysHit: "3",
+    fairwayOpportunities: "5",
+    girCount: "4",
+    totalPutts: "17"
+  }));
+  const eighteen = normalizeRound(validRound({
+    holeCount: "18",
+    fairwaysHit: "7",
+    fairwayOpportunities: "14",
+    girCount: "10",
+    totalPutts: "32"
+  }));
+  const stats = recentStatistics([nine, eighteen]);
+  assert.equal(stats.fairwayRate, 10 / 19);
+  assert.equal(stats.girRate, 14 / 27);
+  assert.equal(stats.puttsPerHole, 49 / 27);
+});
+
+test("shows a zero-opportunity fairway rate as N/A", () => {
+  const round = normalizeRound(validRound({
+    fairwaysHit: "0",
+    fairwayOpportunities: "0"
+  }));
+  assert.equal(roundStatistics(round).fairwayRate, null);
+  assert.equal(formatPercent(null), "N/A");
+});
