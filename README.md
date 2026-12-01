@@ -29,8 +29,8 @@ For local AI analysis, run through Vercel:
 npx vercel dev
 ```
 
-Set `OPENROUTER_API_KEY` only in Vercel environment settings or your local shell. Do not place it in browser code or commit it.
-Set `OPENROUTER_MODEL` optionally; the server defaults to `openai/gpt-4o-mini`.
+AI analysis uses Vercel AI Gateway through the AI SDK. Deployed functions authenticate automatically with Vercel OIDC; no provider API key is needed. For local runs, `vercel dev` (or `vercel env pull`) provides the OIDC token. Never place credentials in browser code or commit them.
+Set `AI_MODEL` optionally; the server defaults to `openai/gpt-4o-mini`.
 
 ## Frameworks and libraries
 
