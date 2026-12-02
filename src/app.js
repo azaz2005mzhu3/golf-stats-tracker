@@ -252,6 +252,10 @@ function renderAnalysis(text, truncated) {
       "truncated-note",
       "Incomplete response: the model service reported a truncated answer. Retry to request a complete response."
     ));
+    const retry = createTextElement("button", "primary-button", "Retry analysis");
+    retry.type = "button";
+    retry.addEventListener("click", analyzeRounds);
+    result.append(retry);
   }
 
   const lines = String(text).split(/\n+/);
