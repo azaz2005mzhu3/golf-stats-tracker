@@ -312,7 +312,11 @@ async function analyzeRounds() {
       renderAnalysisError("The server returned an unreadable response. Retry the analysis.");
       return;
     }
-    renderAnalysis(body.analysis || "No analysis was returned. Please retry.", Boolean(body.truncated));
+    if (typeof body?.analysis !== "string" || !body.analysis.trim()) {
+      renderAnalysisError("The server returned no analysis text. Retry the analysis.");
+      return;
+    }
+    renderAnalysis(body.analysis, Boolean(body.truncated));
   } catch {
     renderAnalysisError("The network request failed. Check your connection and retry.");
   } finally {

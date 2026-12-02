@@ -93,13 +93,22 @@ The MVP stores rounds in localStorage. Data remains in the current browser and i
 
 ## What I do not know yet
 
-- Which AI provider, model, and request format will be used; decide this before implementing the AI integration.
-- Whether the current GitHub Pages setup will be replaced or supplemented by a host that supports server-side functions. The listed Pages URL currently returns 404, so the final live URL is not yet confirmed.
-- How the final app will handle the server-side key in its deployment environment. The key must remain server-side and must never be shared in chat or committed.
+### Decisions and remaining questions
+
+- The AI integration uses the server-side Vercel function in `api/analyze.js` to call OpenRouter. The default model is `deepseek/deepseek-v4.1-flash-1017`; `OPENROUTER_MODEL` can override it.
+- The production host is Vercel at [golf-stats-tracker-theta.vercel.app](https://golf-stats-tracker-theta.vercel.app/). GitHub Pages cannot run the analysis function.
+- The function reads `OPENROUTER_API_KEY` from its server environment. A successful live request confirms the production function can reach a provider, but I have not verified whether that key belongs to my own OpenRouter account rather than the class account.
+
+### Technical issues I tried and findings (2026-12-02)
+
+- A deployed provider response once contained no analysis text. Commit [`4d1530d`](https://github.com/azaz2005mzhu3/golf-stats-tracker/commit/4d1530d3f213447df9fa5ab6d888dc1cb03a36db) added text-block response parsing and explicit errors for empty or response-limit results; automated tests cover these response shapes.
+- A live one-round request returned an analysis citing the supplied fairway, GIR, putt, and short-putt values and correctly said one round cannot establish a trend.
+- Further production evaluation on this date found two issues: a three-round request exhausted the response limit twice, and a strong three-round set still received forced practice priorities. A local prompt/token-limit adjustment is being verified separately and has not been deployed.
+- The live URL now confirms the host and server function are available. The final API key's account ownership and the quality of the revised production responses still need verification.
 
 ## AI evaluation examples
 
-These are planned test cases using explicitly labeled test data; no pass results are recorded.
+These cases define the expected behavior. Production attempts and their actual results are recorded in the README's `## Tests` section; not all cases passed.
 
 1. **No rounds — input:** An empty saved-round list. **Good response:** The front end sends no request; the server rejects an empty analysis request; no analysis is invented.
 2. **One round — input:** One test round: 9 holes, 3 fairways hit from 5 applicable opportunities, 4 GIR, 17 total putts, and 2 missed putts within five feet. **Good response:** Say the data describes one round and cannot establish a long-term trend; cite only supplied values.

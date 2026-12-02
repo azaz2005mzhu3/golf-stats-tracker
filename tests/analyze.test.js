@@ -92,7 +92,7 @@ test("accepts text-block analysis and limits model reasoning", async () => {
   assert.equal(result.statusCode, 200);
   assert.equal(result.body.analysis, "Summary.\nPractice priority.");
   assert.deepEqual(requestBody.reasoning, { effort: "low" });
-  assert.equal(requestBody.max_tokens, 1200);
+  assert.equal(requestBody.max_tokens, 2400);
 });
 
 test("reports when the provider uses its response limit without analysis text", async () => {

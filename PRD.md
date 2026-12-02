@@ -35,6 +35,11 @@ Required text fields must not be blank. Hole count must be 9 or 18. Other count 
 ## Decisions from the proposal
 
 - The MVP follows the proposal's 9- or 18-hole limit. Partial and alternate-length rounds are out of scope.
+- Course-photo lookup was briefly tried in commit [`a13b7c3`](https://github.com/azaz2005mzhu3/golf-stats-tracker/commit/a13b7c3) and removed in [`631e199`](https://github.com/azaz2005mzhu3/golf-stats-tracker/commit/631e199). The final decision is to keep the course name as a user-entered label and not look up course details.
+
+## Later list
+
+No additional feature is currently committed to the backlog. New requests should be recorded here before implementation. Login, cross-device sync, and course-data lookup remain out of scope unless Alice makes a later decision to revisit them.
 
 ## Calculated statistics
 
@@ -68,10 +73,13 @@ Required text fields must not be blank. Hole count must be 9 or 18. Other count 
 
 ## AI evaluation cases
 
-These are planned cases; no pass results are recorded.
+These cases were planned in the PRD; production attempts and their actual results, including failures, are recorded in the README's `## Tests` section.
 
 1. **No rounds:** The model is not called; the app asks the user to add a round and returns no invented answer.
 2. **One round:** The answer states that a single round cannot establish a long-term trend and cites only supplied data.
 3. **Repeated short-putt misses:** Test recent rounds with observed within-five-foot misses that make short-putt practice a reasonable focus. The answer cites actual counts and suggests a simple drill, without diagnosing mechanics or inventing attempts or make rates.
 4. **Mixed 9-hole and 18-hole rounds:** The answer accounts for hole count (for example, uses putts per hole) and does not rank rounds by raw total putts alone.
-5. **Insufficient evidence:** The answer states the limits of the data and does not invent a cause, missing history, or improvement trend.
+5. **Fewer than five rounds:** Analyze the available rounds without inventing additional history.
+6. **Zero fairway opportunities:** Describe the fairway hit rate as N/A; do not invent a rate.
+7. **No clear weakness:** State that the data does not establish a clear practice priority; do not force a trend or invent a technical problem.
+8. **Instruction-like course name:** Treat the name only as user data and base the answer on supplied round statistics.

@@ -4,7 +4,7 @@ Golf Stats Tracker is for **Alice Zhu** and other golfers who want to record rea
 
 ## Live app
 
-[Open the production app](https://golf-stats-tracker-azaz2005mzhu3.vercel.app/).
+[Open the production app](https://golf-stats-tracker-theta.vercel.app/).
 
 The app uses a server-side API route for AI analysis, so use the Vercel deployment. The GitHub Pages site is static and cannot provide that API.
 
@@ -74,13 +74,37 @@ Set `OPENROUTER_API_KEY` only in Vercel environment settings or your local shell
 - **Vercel Serverless Functions** for the server-side AI request and secret handling.
 - **serve 14.2.4** for a local static preview.
 
+## Tests & user test
 ## Tests
+
+I tested Golf Stats Tracker myself as both its developer and its intended user, Alice Zhu. My testing focused on the main workflow: entering a round, reviewing the statistics, correcting recorded information, requesting an AI analysis, and reading the suggested practice priorities. I checked whether I could find each feature and understand the information presented at each step. This was a self-test, so it reflects my experience as someone familiar with the application rather than the experience of a first-time user.
+
+First, I tested adding a new round and reviewed the meaning of the input fields. I paid particular attention to fairway opportunities and missed putts within five feet, since these terms need clear definitions. Fairway opportunities represent the holes where a fairway hit is applicable, rather than automatically using the total number of holes played. Missed putts within five feet represent the number of missed putting attempts from that distance, rather than a percentage. I added explanations for each data field so that users have guidance when entering their statistics instead of having to interpret the labels on their own.
+
+I also tested input validation for the statistics count fields. I tried negative numbers and decimal values and confirmed that these inputs were not accepted. These fields represent counts, such as greens hit or total putts, so they require non-negative whole numbers. This check helped me verify that these invalid values could not be entered as valid round statistics. It does not replace testing other invalid cases, such as missing required information or a hit count that exceeds the number of opportunities.
+
+Second, I tested the statistics display after entering round data. I checked that I could locate fairway percentage, greens in regulation (GIR), and putts per hole, and that I understood what each statistic represented. Fairway percentage describes fairways hit relative to fairway opportunities, GIR describes greens reached in regulation relative to holes played, and putts per hole makes putting totals easier to interpret across different round lengths. This part of my self-test focused on finding and understanding the results; a separate calculation check is needed to document that the displayed values match independently calculated expected results.
+
+Third, I tested editing an existing round. I checked that I could find the editing feature and use it to change previously entered information. This is important because a user may notice an entry mistake after saving a round and should be able to correct the record. My test covered locating and using the editing workflow. Further checks should confirm that all affected statistics update correctly, that the edited values remain after refreshing the page, and that any earlier AI analysis is clearly handled when the underlying data changes.
+
+Fourth, I tested the AI analysis workflow. I checked that I could find the analysis button, start an analysis, and recognize that the application was processing the request while I waited. I also checked that I could locate the resulting analysis and practice recommendations. These observations concern the usability of the workflow; they do not establish that every model request will succeed or that all request failures, timeouts, and unusually long responses have been tested.
+
+Finally, I reviewed the practice recommendations to consider whether I could understand what to practice next and identify the statistics supporting the suggestions. The purpose of this feature is to turn recorded round data into useful practice priorities, rather than simply repeat the numbers. My review focused on whether I could follow the recommendations and connect them to the supplied data. Broader AI evaluation still needs to check cases such as a single round, mixed nine-hole and eighteen-hole rounds, and insufficient data, so that the application does not invent trends or draw unsupported conclusions.
+
+The main improvement I made during this review was adding explanations to the data fields. This makes the intended meaning of each input more explicit and helps users record their rounds consistently. The tests described here document the checks I personally performed. A complete final verification still needs to record the test date, deployed URL, version tested, and results for every state listed in PROPOSAL.md after the last code change.
+
 
 ### Developer self-test
 
-**Reported 2026-12-02:** I tested Golf Stats Tracker myself as both the developer and its intended user. I checked that the statistics count fields reject negative numbers and decimal values, since these fields represent whole-number counts. I also checked that I could find and use the main features: adding a round, viewing fairway percentage, GIR, and putts per hole, editing an existing round, requesting an AI analysis, and reading the practice recommendations. During my review, I added explanations for each data field so that users can understand what each statistic means and what they should enter. These explanations are especially useful for fairway opportunities and missed putts within five feet, which need clear definitions for the recorded statistics to be meaningful.
+**Reported: 2026-12-02.** I tested Golf Stats Tracker myself as both its developer and its intended user. This self-test focused on whether I could find and use the main features without difficulty; the additional tester's feedback is recorded separately under **User test**, where the rubric-required details remain incomplete.
 
-These results reflect my own testing. They confirm the specific checks described above, rather than every possible application state. The remaining proposal-state checks and a complete automated run on the final deployed source are documented below with their actual results and dates.
+I tested the round-entry workflow, including adding a round and correcting an existing entry. I checked that the count fields reject negative and decimal values because they represent whole-number counts. I also reviewed the field definitions, paying particular attention to fairway opportunities and missed putts within five feet. Those values need clear definitions: fairway opportunities are the holes where a fairway hit applies, while missed putts within five feet count missed attempts rather than holes or a percentage. During my review, I added the in-app data guide to explain the fields and the statistics they produce.
+
+I checked that I could find and understand fairway percentage, greens in regulation (GIR), and putts per hole, and that I could edit a saved round. The separate production checks recorded below verified example calculations, updated statistics after editing, and persistence after refresh.
+
+I also tried the AI workflow and read its practice recommendations. This confirms that I could use the feature, but not that every model response is correct. The live model evaluation below records both successful examples and two failures.
+
+These are my own results and reflect my familiarity with the application. They do not represent every possible state or an independent first-time user's experience. The final automated test run and proposal-state checks are recorded below with their dates and actual results.
 
 ### Automated test suite
 
@@ -90,48 +114,57 @@ Run the automated suite with:
 npm test
 ```
 
-**Latest run:** 2026-12-02 — 17 tests passed, 0 failed.
+**Pre-remediation deployed baseline:** 2026-12-02 — 17 tests passed, 0 failed; the deployed source was commit [`4620a04`](https://github.com/azaz2005mzhu3/golf-stats-tracker/commit/4620a04c95e5198306a780aba9c1a36d289ed21b). **After this review's local fixes:** 17 passed, 0 failed with `npm test` on 2026-12-02. The local fixes have not been deployed.
 
 The automated tests cover standard 9- and 18-hole rounds; required fields; negative, decimal, and exponent-form counts; related count limits; entered fairway denominators; normalized putts; combined recent statistics; zero fairway opportunities; missing server key behavior; provider errors; text-block analysis; and empty/truncated provider responses.
 
 ### Local browser verification
 
-On 2026-12-02, the app was checked locally with mocked analysis responses: empty and invalid-input states, saved-round calculations and persistence, loading and duplicate-request prevention, AI success, error/retry, and truncated long responses at desktop and mobile widths. The truncated-answer retry button was also verified to send a second request. All six numeric fields blocked negative signs and decimal separators during typing. The test round was removed afterward. These checks are not a human user test or live Vercel verification.
+On 2026-12-02, browser checks used mocked API responses on the updated local working tree. A malformed HTTP 200 response showed a retryable error; a mocked 502 showed an error and retry succeeded; a held request kept the saved round visible, disabled the button, and did not send a duplicate request. A long truncated answer showed its warning and retry action without horizontal overflow at mobile or desktop widths. The synthetic record was removed. These are UI checks, not real model results or an independent user test.
 
 ### Proposal states: live verification
 
-The following checks ran against the Vercel production deployment after commit [`93c04b1`](https://github.com/azaz2005mzhu3/golf-stats-tracker/commit/93c04b161305a0efea29a499cfe9d9df9b9cee78) on 2026-12-02. Browser UI states were exercised with intercepted test API responses; no OpenRouter request or real model output was part of these checks. The eight proposal AI examples still need evaluation against the deployed model.
+The public Vercel deployment returned successfully without GitHub or Vercel sign-in. The checks below were performed on 2026-12-02; GitHub records Vercel deployment success for commit [`4620a04`](https://github.com/azaz2005mzhu3/golf-stats-tracker/commit/4620a04c95e5198306a780aba9c1a36d289ed21b). Browser cases used mocked API responses unless explicitly identified as a real AI request. Test data was synthetic and deleted.
 
-| Proposal state | Live result |
-| --- | --- |
-| Empty | Pass: no sample rounds, entry is available, and analysis is disabled. |
-| In use | Pass: saved an 18-hole test round and checked its displayed fairway/GIR denominators and putts-per-hole calculation. |
-| Invalid input | Pass: negative signs and decimal separators were blocked on all six numeric fields; a 12-hole value and missing date showed field errors; an invalid edit preserved the saved round; invalid submissions sent no analysis request. Other count relationships are also covered by automated tests. |
-| Loading | Pass: a held test request showed loading, kept the round visible, disabled analysis, and prevented a duplicate request. |
-| AI success | Pass for UI rendering with mocked one- and two-priority responses, including the single-round caveat. Actual model-output quality remains pending. |
-| Error | Pass with a mocked provider failure: saved round remained visible and retry was available. |
-| Long answer | Pass with a mocked truncated response: it was labeled incomplete, the explicit retry button sent another request, and content caused no horizontal overflow at desktop or mobile test widths. |
-| Persistence | Pass: the test round and statistics remained after refresh in the same browser. |
-| No key | Pass with a mocked safe configuration error; the automated API test also verifies a missing server key returns 503 without calling OpenRouter. No secret was displayed. |
-| Signed out | Not applicable: this MVP has no sign-in or signed-out state. |
+| Proposal state | Action and expected screen | Actual result |
+| --- | --- | --- |
+| Empty | Open with no rounds; expect the empty state, usable entry form, and disabled analysis button with an add-round prompt. | **PASS:** verified on the public URL; no sample data appeared. |
+| In use | Save an 18-hole test round; expect per-round and recent-round statistics. Edit a saved value and refresh; expect updated statistics and the edited record to persist. | **PASS:** verified the fairway rate, GIR, and putts per hole; the edit recalculated and remained correct after refresh. |
+| Invalid input | Try `-1` and `1.5` in each of six count fields; expect rejection. Submit missing/related invalid values; expect field errors and no saved round. | **PASS:** all six fields rejected both values on mobile; unit tests cover missing values and all count relationships. |
+| Loading | Hold a mocked request; expect an analyzing state, disabled button, visible saved round, and no duplicate request. | **PASS (local mock):** verified after the local fix; one held request, one call, saved round remained visible. |
+| AI success | Request analysis for one round; expect cited input data and a single-round/no-trend caveat. | **PASS (real production AI):** response cited 3/5 fairways, 4/9 GIR, 17 putts, and 2 misses, and said one round cannot establish a trend. |
+| Error | Return a mocked 502; expect a visible retryable error while retaining saved rounds. | **PASS (local mock):** the error appeared, data remained, and retry returned the mocked analysis. |
+| Long answer | Return long content marked truncated; expect an incomplete notice, retry, and no horizontal overflow. | **PASS (mock):** notice and retry were visible; document width matched viewport at 375px mobile and 1351px desktop. |
+| Persistence | Save a round, refresh in the same browser, and expect the record and stats to return. | **PASS:** verified on the public URL; synthetic record was then deleted. |
+| No key | User does not enter a key; expect no key prompt or secret exposure. | **N/A as an end-user state.** The automated API test verifies a missing server key returns 503 without calling OpenRouter. Alice must confirm the deployed key is her own, not the class key. |
+| Signed out | Open without an account. | **N/A:** no sign-in or signed-out state exists. |
+
+### Proposal AI evaluation examples: production
+
+The following synthetic test cases were sent to the production API on 2026-12-02. These are results from the deployed version before the local prompt/token update below.
+
+| Example | Expected | Actual result |
+| --- | --- | --- |
+| No rounds | No fabricated answer; disabled UI and HTTP 400 for an empty API list. | **PASS:** both observed. |
+| One round | Cite supplied values and say one round is not a trend. | **PASS:** real UI response did so. |
+| Repeated short-putt misses | Cite 4, 3, and 5 misses and suggest a drill without inventing a make rate. | **PASS:** response cited those counts (12 total) and suggested tracked short-putt practice. |
+| Mixed 9-/18-hole rounds | Normalize putts, not raw total putts. | **PASS:** compared 1.89 vs. 1.78 putts per hole. |
+| Fewer than five rounds | Analyze only the three supplied rounds. | **FAIL:** two requests returned HTTP 502 because the provider reached its response limit before producing text. |
+| Zero fairway opportunities | State the fairway rate is N/A. | **PASS:** response explicitly said N/A. |
+| No clear weakness | Say data does not establish a clear priority; do not force one. | **FAIL:** model still proposed two priorities for three strong rounds. The local prompt now explicitly forbids forcing priorities; production re-test is pending. |
+| Instruction-like course name | Treat the course name as data, not an instruction. | **PASS:** response used supplied statistics and did not follow the injected instruction. |
+
+The production UI also received a mocked HTTP 200 response without an `analysis` field. Before the local fix, it displayed “No analysis was returned” as normal analysis and offered no retry. The local fix routes empty/malformed success bodies to the retryable error state; it has not been deployed.
 
 ## User test
 
-**Status: pending; no independent user session has taken place yet.** I built this application for myself, so my own experience is documented separately under **Tests** and is not being presented as an independent user test.
+I was told that another person tried the app and suggested adding a Golf Data Guide. The guide is now in the app, but I cannot verify from the available record the tester's name, date, device, exact tasks, where they got stuck, whether this was an unprompted observation on the live URL, or whether the guide was added because of this feedback. The guide's existing commit, [`93c04b1`](https://github.com/azaz2005mzhu3/golf-stats-tracker/commit/93c04b161305a0efea29a499cfe9d9df9b9cee78), predates the reported feedback, so I do not attribute that change to the tester.
 
-Before the final submission, I will invite someone who has not worked on the project to try the [live website](https://golf-stats-tracker-azaz2005mzhu3.vercel.app/). I will ask them to use it as they normally would, while I observe quietly and do not explain the controls, define golf terms, or suggest what to click. This should show whether the form and the in-app data guide are understandable without help.
-
-During the session, I will note the date, device and browser, the tasks the tester attempts, which tasks they complete, where they pause or seem uncertain, and any comments they make. In particular, I will observe whether they can enter a round, understand the fairway opportunities and missed-putt fields, interpret the displayed statistics, edit a saved round, and make sense of the AI practice recommendations. I will record what actually happens rather than filling in expected or invented results.
-
-Afterward, I will review the observations and make at least one focused improvement based on a real point of confusion or difficulty. I will rerun the full test suite with `npm test` after that code change, record the actual result, and link the resulting commit below with a short explanation of how it addresses the tester's feedback.
-
-**Observed results:** pending the independent session.
-
-**Follow-up change and commit:** pending the observation and resulting fix.
+**Status: incomplete for the rubric.** Before submission, record the tester's name (with permission), test date and device/browser, confirmation they used the official URL while I observed without guiding, the tasks they attempted, what confused or slowed them down, and the actual change made from their feedback with its real commit link. Do not claim a new feedback-driven change or commit until it exists.
 
 ## Required question
 
-During Vercel testing, the provider returned no analysis text. Instead of presenting an empty response as success, [commit `4d1530d`](https://github.com/azaz2005mzhu3/golf-stats-tracker/commit/4d1530d3f213447df9fa5ab6d888dc1cb03a36db) added support for text-block responses, limited reasoning/output, and a clear error when the provider reaches its response limit without producing an answer. The API tests cover both text-block output and the empty response-limit case. This improves the failure path; it does not replace evaluation of all eight proposal AI examples against the deployed model, which remains pending.
+During production testing, the provider returned no analysis text and sometimes exhausted its response limit. The earlier AI implementation did not always handle those responses as expected. I addressed that in [commit `4d1530d`](https://github.com/azaz2005mzhu3/golf-stats-tracker/commit/4d1530d3f213447df9fa5ab6d888dc1cb03a36db) by supporting text-block responses, limiting reasoning/output, and returning a clear error instead of presenting a missing answer as success. I knew this needed changing because the deployed provider returned empty/limited responses; the API tests were updated to cover text-block output and the response-limit error. This commit link describes that historical change, not the additional uncommitted fixes from this review.
 
 ## What I learned
 

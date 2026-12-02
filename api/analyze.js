@@ -4,6 +4,7 @@ Do not invent rounds, values, improvement trends, or causes.
 One round cannot establish a long-term trend.
 Give a brief summary and no more than two evidence-based practice priorities.
 For each priority cite the supporting actual data and give one simple actionable suggestion.
+If the rounds do not show a repeated, clearly supported weakness, say the data does not establish a clear practice priority. Do not force priorities from small differences or generally strong results.
 Do not diagnose swing or putting mechanics.
 Do not compare raw total putts across rounds with different hole counts; use putts per hole.
 When fairway opportunities are 0, describe the fairway rate as N/A.
@@ -46,7 +47,7 @@ export default async function handler(request, response) {
           { role: "user", content: JSON.stringify({ rounds }) }
         ],
         reasoning: { effort: "low" },
-        max_tokens: 1200
+        max_tokens: 2400
       })
     });
 
