@@ -33,6 +33,19 @@ test("accepts a valid round and does not cap short putts", () => {
   assert.equal(normalizeRound(values, "round-1").shortPuttsMissed, 24);
 });
 
+test("rejects missing required fields", () => {
+  const errors = validateRound(validRound({
+    date: "",
+    courseName: " ",
+    holeCount: "",
+    fairwaysHit: ""
+  }));
+  assert.ok(errors.date);
+  assert.ok(errors.courseName);
+  assert.ok(errors.holeCount);
+  assert.ok(errors.fairwaysHit);
+});
+
 test("rejects invalid required and relational values", () => {
   const errors = validateRound(validRound({
     courseName: " ",

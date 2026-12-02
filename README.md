@@ -58,29 +58,29 @@ Run the automated suite with:
 npm test
 ```
 
-**Latest run:** 2026-12-02 — 16 tests passed, 0 failed.
+**Latest run:** 2026-12-02 — 17 tests passed, 0 failed.
 
 The automated tests cover standard 9- and 18-hole rounds; required fields; negative, decimal, and exponent-form counts; related count limits; entered fairway denominators; normalized putts; combined recent statistics; zero fairway opportunities; missing server key behavior; provider errors; text-block analysis; and empty/truncated provider responses.
 
 ### Local browser verification
 
-On 2026-12-02, the app was checked locally with mocked analysis responses: empty and invalid-input states, saved-round calculations and persistence, loading and duplicate-request prevention, AI success, error/retry, and truncated long responses at desktop and mobile widths. All six numeric fields also blocked negative signs and decimal separators during typing. The test round was removed afterward. These checks are not a human user test or live Vercel verification.
+On 2026-12-02, the app was checked locally with mocked analysis responses: empty and invalid-input states, saved-round calculations and persistence, loading and duplicate-request prevention, AI success, error/retry, and truncated long responses at desktop and mobile widths. The truncated-answer retry button was also verified to send a second request. All six numeric fields blocked negative signs and decimal separators during typing. The test round was removed afterward. These checks are not a human user test or live Vercel verification.
 
 ### Proposal states: live verification
 
-The following checklist is for the Vercel URL above. The source changes in this working copy have not yet been deployed, so these live checks must be completed against the updated deployment. Unit tests are not a substitute for these UI checks.
+The following checks ran against the Vercel production deployment after commit [`bcaf40a`](https://github.com/azaz2005mzhu3/golf-stats-tracker/commit/bcaf40a11e89d2a7aa4082f74364e3c6070cec14) on 2026-12-02. Browser UI states were exercised with intercepted test API responses; no OpenRouter request or real model output was part of these checks. The eight proposal AI examples still need evaluation against the deployed model.
 
 | Proposal state | Live result |
 | --- | --- |
-| Empty | Pending: confirm no sample rounds appear, entry is available, and analysis is disabled. |
-| In use | Pending: save a valid round and check its displayed statistics and denominators. |
-| Invalid input | Pending: try missing, negative, decimal, and relationally invalid values; confirm errors, preserved input, and no save or AI request. |
-| Loading | Pending: start analysis, try a duplicate request, and confirm the saved rounds remain visible. |
-| AI success | Pending: verify the summary, no more than two evidence-based priorities, actionable suggestions, and single-round caveat. |
-| Error | Pending: simulate a provider/network failure; verify saved rounds remain and retry is available. |
-| Long answer | Pending: verify long text wraps on mobile and desktop, and truncation is labeled with a retry path. |
-| Persistence | Pending: save a round, refresh the same browser, and verify it remains with its statistics. |
-| No key | Automated API check passes; pending live UI confirmation of a safe configuration message without a secret. |
+| Empty | Pass: no sample rounds, entry is available, and analysis is disabled. |
+| In use | Pass: saved an 18-hole test round and checked its displayed fairway/GIR denominators and putts-per-hole calculation. |
+| Invalid input | Pass: negative signs and decimal separators were blocked on all six numeric fields; a 12-hole value and missing date showed field errors; an invalid edit preserved the saved round; invalid submissions sent no analysis request. Other count relationships are also covered by automated tests. |
+| Loading | Pass: a held test request showed loading, kept the round visible, disabled analysis, and prevented a duplicate request. |
+| AI success | Pass for UI rendering with mocked one- and two-priority responses, including the single-round caveat. Actual model-output quality remains pending. |
+| Error | Pass with a mocked provider failure: saved round remained visible and retry was available. |
+| Long answer | Pass with a mocked truncated response: it was labeled incomplete, the explicit retry button sent another request, and content caused no horizontal overflow at desktop or mobile test widths. |
+| Persistence | Pass: the test round and statistics remained after refresh in the same browser. |
+| No key | Pass with a mocked safe configuration error; the automated API test also verifies a missing server key returns 503 without calling OpenRouter. No secret was displayed. |
 | Signed out | Not applicable: this MVP has no sign-in or signed-out state. |
 
 ## User test
