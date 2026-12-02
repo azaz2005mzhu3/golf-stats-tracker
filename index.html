@@ -49,6 +49,49 @@
           <button id="cancel-edit-button" class="text-button" type="button" hidden>Cancel edit</button>
         </div>
         <p class="form-hint" id="numeric-input-hint">Enter counts as whole numbers only — no decimals or negatives.</p>
+        <details class="data-guide">
+          <summary>New to golf? Open the quick data guide</summary>
+          <div class="data-guide-content">
+            <dl class="data-guide-list">
+              <div>
+                <dt>Date</dt>
+                <dd>The day you played the round.</dd>
+              </div>
+              <div>
+                <dt>Course name</dt>
+                <dd>A label to help you recognize the round later. The app does not look up the course.</dd>
+              </div>
+              <div>
+                <dt>Hole count</dt>
+                <dd>Choose 9 or 18 holes. This is used to calculate per-hole statistics.</dd>
+              </div>
+              <div>
+                <dt>Fairways hit</dt>
+                <dd>On holes where a fairway applies, usually par 4s and 5s, count tee shots that finished on the short-grass fairway.</dd>
+              </div>
+              <div>
+                <dt>Fairway opportunities</dt>
+                <dd>Count holes where you could hit a fairway; par 3s usually do not count. An 18-hole course with four par 3s usually has 14 opportunities.</dd>
+              </div>
+              <div>
+                <dt>Greens in regulation (GIR)</dt>
+                <dd>Count holes where you reached the green in two fewer strokes than par (or fewer). Par is the expected strokes for a hole: reaching the green in 2 on a par 4 is a GIR.</dd>
+              </div>
+              <div>
+                <dt>Total putts</dt>
+                <dd>Count your putts for the round. A putter is the club used to roll the ball toward the hole, usually from the green.</dd>
+              </div>
+              <div>
+                <dt>Missed putts within 5 feet</dt>
+                <dd>Count each missed putt attempt from 5 feet (about 1.5 m) or closer. Count putts, not holes; a hole can have more than one.</dd>
+              </div>
+            </dl>
+            <p class="data-guide-formula">
+              <strong>How stats work:</strong> Fairway rate = fairways hit ÷ opportunities; GIR percentage = GIR ÷ holes played; putts per hole = total putts ÷ holes played. A fairway rate is N/A when there are no fairway opportunities.<br />
+              <strong>Keep counts consistent:</strong> Fairways hit cannot exceed fairway opportunities; opportunities and GIR cannot exceed holes played; missed putts cannot exceed total putts.
+            </p>
+          </div>
+        </details>
         <form id="round-form" novalidate>
           <input id="round-id" type="hidden" />
           <div class="field-grid">

@@ -22,10 +22,34 @@ Course names are entered as text; the app does not search for or display course 
 ## How to use
 
 1. Enter a round's date and course name, then choose 9 or 18 holes.
-2. Enter the fairways hit, applicable fairway opportunities, greens in regulation, total putts, and missed putts within five feet. Use whole numbers; decimals and negative values are invalid.
+2. If a golf term is unfamiliar, expand **New to golf? Open the quick data guide** above the form fields. Enter the fairways hit, applicable fairway opportunities, greens in regulation, total putts, and missed putts within five feet. Use whole numbers; decimals and negative values are invalid.
 3. Save the round to see its statistics and the updated recent-round summary. Edit or delete a saved round from its card.
 4. Select **Analyze recent rounds** to request a practice recommendation based on up to five recent rounds.
 5. Refresh the same browser to confirm saved rounds are restored. To move data to another browser or device, this MVP has no sync feature.
+
+## Data fields explained
+
+You do not need to be an experienced golfer to enter a round. Here is what each field means:
+
+| Field | What it means |
+| --- | --- |
+| **Date** | The day you played the round. |
+| **Course name** | The name of the golf course, entered as a label so you can recognize the round later. The app does not look up the course or its details. |
+| **Hole count** | The number of holes you played: 9 or 18. This is used to calculate per-hole statistics. |
+| **Fairways hit** | On holes where a fairway applies (usually par-4 and par-5 holes), the number of first shots from the tee area that finished on the fairway—the short-grass path from the tee toward the green. A par-3 hole is normally not a fairway opportunity. |
+| **Fairway opportunities** | How many holes had a fairway to hit. For example, on an 18-hole course with four par-3 holes, there are usually 14 fairway opportunities. This is the denominator for your fairway hit rate. |
+| **Greens in regulation (GIR)** | The number of holes where you reached the putting green in at least two strokes fewer than par. Par is the expected number of strokes for a hole (commonly 3, 4, or 5). For example, reaching the green in 2 strokes on a par-4 is a GIR. |
+| **Total putts** | The number of putts taken during the round. A putter is the club used to roll the ball toward the hole, usually from the green. The app divides this total by the hole count to show putts per hole. |
+| **Missed putts within 5 feet** | The number of putt attempts from 5 feet (about 1.5 metres) or closer that did not go in. Count missed putts, not holes; a hole can have more than one. |
+
+### How the statistics are calculated
+
+- **Fairway hit rate** = fairways hit ÷ fairway opportunities. For example, 7 hits out of 14 opportunities is 50%. If there were no fairway opportunities, the app shows **N/A**.
+- **GIR percentage** = greens in regulation ÷ holes played. For example, 10 GIR in 18 holes is 55.6%.
+- **Putts per hole** = total putts ÷ holes played. For example, 32 putts over 18 holes is 1.78 putts per hole.
+- For recent-round summaries, the app combines the counts and their denominators before calculating a rate; it does not simply average round percentages.
+
+The app does not record total score, course par, or short-putt attempts. Since it does not know how many short putts were attempted, it does not calculate a short-putt make percentage.
 
 ## Run locally
 
