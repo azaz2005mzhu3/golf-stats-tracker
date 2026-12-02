@@ -50,8 +50,19 @@ export default async function handler(request, response) {
     });
 
     if (!providerResponse.ok) {
+      console.error(`OpenRouter request failed with status ${providerResponse.status}.`);
+      let error = "The AI provider could not complete the request. Your saved rounds are unchanged. Please retry.";
+      if (providerResponse.status === 400) {
+        error = "The AI provider rejected the request. Check the server's model configuration and retry.";
+      } else if (providerResponse.status === 401 || providerResponse.status === 403) {
+        error = "AI analysis is unavailable because the server's provider configuration was rejected.";
+      } else if (providerResponse.status === 429) {
+        error = "The AI provider is rate-limited or out of credits. Please wait and retry.";
+      } else if (providerResponse.status >= 500) {
+        error = "The AI provider is temporarily unavailable. Your saved rounds are unchanged. Please retry.";
+      }
       return response.status(502).json({
-        error: "The AI provider could not complete the request. Your saved rounds are unchanged. Please retry."
+        error
       });
     }
 

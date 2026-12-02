@@ -30,7 +30,7 @@ npx vercel dev
 ```
 
 Set `OPENROUTER_API_KEY` only in Vercel environment settings or your local shell. Do not place it in browser code or commit it.
-Set `OPENROUTER_MODEL` optionally; the server defaults to `openai/gpt-4o-mini`.
+Set `OPENROUTER_MODEL` optionally; the server defaults to `deepseek/deepseek-v4.1-flash-1017`.
 
 ## Frameworks and libraries
 
