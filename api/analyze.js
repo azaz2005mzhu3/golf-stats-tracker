@@ -32,7 +32,7 @@ export default async function handler(request, response) {
   }
 
   try {
-    const model = process.env.OPENROUTER_MODEL || "openai/gpt-4o-mini";
+    const model = process.env.OPENROUTER_MODEL || "deepseek/deepseek-v4.1-flash-1017";
     const providerResponse = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: {
