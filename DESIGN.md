@@ -6,7 +6,7 @@
 - Show how each statistic is calculated from its stated denominator.
 - Keep saved round records visible while analysis is loading or has failed.
 - Keep AI recommendations grounded in supplied data and readable on mobile and desktop.
-- Do not add login, social features, or golf-course API integration.
+- Do not add login, social features, or golf-course data API integration. Wikimedia Commons is used only for possible course photos.
 
 ## Data model
 
@@ -37,6 +37,7 @@ The app validates values before saving. `holeCount` is a positive integer; other
 
 1. **Empty:** Explain how to add a round. Disable **Analyze recent rounds** and prompt the user to add a round. Do not seed sample data.
 2. **Round entry:** Present the required round fields with field-specific validation. Invalid submissions preserve input and neither save nor request analysis.
+   As the user types a course name, search Wikimedia Commons after a short debounce and show one possible image with a file-page link and available creator/license attribution. The match is not guaranteed to be the named course; suggest adding a city for ambiguous names. No match or search failure must not block saving. Cancel stale searches and clear the preview when the form resets.
 3. **In use:** Show saved rounds and their individual statistics, plus statistics for the recent set. Keep the denominator visible or otherwise clear for calculated rates.
 4. **Analysis:** With saved rounds, enable **Analyze recent rounds**. Select the five most recent rounds at most, or all available if fewer than five. Show loading and prevent duplicate requests while leaving records accessible.
 5. **AI success:** Display a brief summary, up to two priorities, each priority’s supporting data, and an actionable practice suggestion. With one round, state that it cannot establish a long-term trend.

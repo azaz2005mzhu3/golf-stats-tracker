@@ -231,6 +231,18 @@ button { cursor: pointer; }
 .field input:focus { border-color: var(--green); background: #fff; box-shadow: 0 0 0 4px rgba(57, 117, 82, 0.12); }
 .field input[aria-invalid="true"] { border-color: #b43b32; }
 .field-error { min-height: 1.05em; color: #a13229; font-size: 0.75rem; font-weight: 700; }
+.course-field > label { color: #344a3b; }
+.course-image-hint { color: #7a897d; font-size: 0.7rem; font-weight: 450; line-height: 1.4; }
+.course-image-preview { min-width: 0; overflow: hidden; border: 1px solid #dfe8dc; border-radius: 11px; background: #f7faf5; }
+.course-image-preview > p { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 11px; color: #65796a; font-size: 0.75rem; font-weight: 550; line-height: 1.45; }
+.course-image-preview.error { border-color: #e6cdc6; background: #fff7f4; }
+.course-image-preview.error > p { color: #8c4c41; }
+.course-image-card { margin: 0; }
+.course-image-card img { display: block; width: 100%; max-height: 142px; aspect-ratio: 16 / 9; object-fit: cover; background: #e5ece1; }
+.course-image-card figcaption { padding: 8px 10px 9px; }
+.course-image-title { display: block; overflow-wrap: anywhere; color: #285d3d; font-size: 0.73rem; font-weight: 750; line-height: 1.4; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.course-image-credit { margin: 4px 0 0; color: #78877b; font-size: 0.66rem; line-height: 1.4; }
+.course-image-spinner { width: 14px; height: 14px; flex: 0 0 auto; border: 2px solid #d5e0d1; border-top-color: #397552; border-radius: 50%; animation: course-image-spin 700ms linear infinite; }
 
 .primary-button {
   display: inline-flex;
@@ -346,6 +358,7 @@ footer { max-width: 1240px; margin: 0 auto; padding: 0 28px 28px; color: #728174
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
   .course-ball { top: 42px; left: 50%; animation: none; }
+  .course-image-spinner { animation: none; }
 }
 
 @keyframes fairway-flight {
@@ -355,4 +368,8 @@ footer { max-width: 1240px; margin: 0 auto; padding: 0 28px 28px; color: #728174
   58% { transform: translate(47vw, -62px) rotate(720deg); }
   88% { opacity: 1; transform: translate(72vw, -24px) rotate(1080deg); }
   100% { opacity: 0; transform: translate(80vw, -16px) rotate(1200deg); }
+}
+
+@keyframes course-image-spin {
+  to { transform: rotate(360deg); }
 }

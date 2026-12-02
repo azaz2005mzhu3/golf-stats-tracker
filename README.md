@@ -9,6 +9,7 @@ The live Vercel deployment will be added here after it is published. The app use
 ## What it does
 
 - Add, edit, and delete golf rounds.
+- Search Wikimedia Commons for a possible course photo while entering a course name; show the source and available attribution without blocking round entry if no image is found.
 - Record date, course, hole count, fairways hit and applicable opportunities, GIR, putts, and missed putts from within five feet.
 - Review per-round statistics and combined recent-round statistics.
 - Request AI analysis of at most the five most recent rounds.

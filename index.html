@@ -57,11 +57,13 @@
               <input id="date" name="date" type="date" required />
               <small class="field-error" data-error-for="date"></small>
             </label>
-            <label class="field" for="courseName">
-              <span>Course name</span>
+            <div class="field course-field">
+              <label for="courseName">Course name</label>
               <input id="courseName" name="courseName" type="text" maxlength="120" required />
+              <small id="course-image-hint" class="course-image-hint">Enter a name to find a possible Wikimedia Commons photo. Add a city if the course name is shared.</small>
+              <div id="course-image-preview" class="course-image-preview" aria-live="polite" hidden></div>
               <small class="field-error" data-error-for="courseName"></small>
-            </label>
+            </div>
             <label class="field" for="holeCount">
               <span>Hole count</span>
               <input id="holeCount" name="holeCount" type="text" inputmode="numeric" pattern="[0-9]*" aria-describedby="numeric-input-hint" required />

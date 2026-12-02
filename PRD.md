@@ -9,13 +9,14 @@ Help Alice Zhu record real golf-round statistics, review individual and recent p
 ### In scope
 
 - Enter and save round data.
+- Search Wikimedia Commons for a possible course photo while entering the course name, with the source and attribution shown.
 - Review saved rounds and calculated statistics for a round and for the recent set.
 - Analyze at most the five most recent saved rounds with AI when the user selects **Analyze recent rounds**.
 - Persist saved rounds in localStorage. Data is available only in the current browser and is not synced across browsers or devices.
 
 ### Out of scope
 
-- Login, social features, golf-course APIs, or any unconfirmed feature.
+- Login, social features, golf-course data APIs, or any unconfirmed feature. Wikimedia Commons is used only to search public images, not to verify course details.
 - Recording course par, total score, short-putt attempts, or calculating a short-putt make percentage.
 
 ## Round data
@@ -61,6 +62,7 @@ Required text fields must not be blank. Hole count must be a positive integer. O
 6. **Error:** Simulate a model or network failure. Show an error and retry action, retain records, and show no fabricated analysis.
 7. **Long answer:** Test a clearly labeled long response on mobile and desktop; prevent viewport overflow. For a response reported as truncated, show a notice and a way to retry.
 8. **Persistence:** Save a round and refresh in the same browser. Restore the round and statistics, and disclose that localStorage is limited to that browser.
+9. **Course photo:** Enter at least three characters of a course name. Show a possible Wikimedia Commons photo with a link to its file page and available creator/license details. Clearly state that the result may not be the exact course; no result or a network failure must not block saving the round.
 
 ## AI evaluation cases
 

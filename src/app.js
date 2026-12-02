@@ -5,9 +5,12 @@ import {
   recentStatistics,
   formatPercent
 } from "./statistics.js";
+import { searchCourseImage } from "./course-images.js";
 
 const STORAGE_KEY = "golf-stats-tracker.rounds.v1";
 const form = document.querySelector("#round-form");
+const courseNameInput = document.querySelector("#courseName");
+const courseImagePreview = document.querySelector("#course-image-preview");
 const roundList = document.querySelector("#round-list");
 const emptyState = document.querySelector("#empty-state");
 const analyzeButton = document.querySelector("#analyze-button");
@@ -17,6 +20,9 @@ const recentSummary = document.querySelector("#recent-summary");
 const cancelEditButton = document.querySelector("#cancel-edit-button");
 let rounds = loadRounds();
 let analysisPending = false;
+let courseImageTimer;
+let courseImageController;
+let courseImageSearchId = 0;
 
 function loadRounds() {
   try {
@@ -41,6 +47,116 @@ function createTextElement(tag, className, text) {
   element.textContent = text;
   return element;
 }
+
+function renderCourseImageMessage(message, state) {
+  courseImagePreview.replaceChildren();
+  courseImagePreview.className = `course-image-preview ${state}`;
+  const paragraph = document.createElement("p");
+  if (state === "loading") {
+    const spinner = document.createElement("span");
+    spinner.className = "course-image-spinner";
+    spinner.setAttribute("aria-hidden", "true");
+    paragraph.append(spinner, document.createTextNode(message));
+  } else {
+    paragraph.textContent = message;
+  }
+  courseImagePreview.append(paragraph);
+  courseImagePreview.hidden = false;
+}
+
+function renderCourseImage(imageData, courseName, requestId) {
+  courseImagePreview.replaceChildren();
+  courseImagePreview.className = "course-image-preview";
+  const figure = document.createElement("figure");
+  figure.className = "course-image-card";
+
+  const image = document.createElement("img");
+  image.src = imageData.imageUrl;
+  image.alt = `Possible course photo for ${courseName}: ${imageData.title}`;
+  image.loading = "lazy";
+  image.addEventListener("error", () => {
+    if (requestId === courseImageSearchId) {
+      renderCourseImageMessage(
+        "The Wikimedia Commons photo could not be loaded. You can still save the round.",
+        "error"
+      );
+    }
+  }, { once: true });
+
+  const caption = document.createElement("figcaption");
+  const sourceLink = createTextElement("a", "course-image-title", `Possible match: ${imageData.title}`);
+  sourceLink.href = imageData.pageUrl;
+  sourceLink.target = "_blank";
+  sourceLink.rel = "noopener noreferrer";
+  caption.append(sourceLink);
+  const credit = createTextElement(
+    "p",
+    "course-image-credit",
+    [imageData.artist && `Photo by ${imageData.artist}`, imageData.license]
+      .filter(Boolean)
+      .join(" · ") || "Wikimedia Commons"
+  );
+  caption.append(credit);
+  figure.append(image, caption);
+  courseImagePreview.append(figure);
+  courseImagePreview.hidden = false;
+}
+
+async function loadCourseImage(courseName, requestId) {
+  const controller = new AbortController();
+  courseImageController = controller;
+  try {
+    const image = await searchCourseImage(courseName, controller.signal);
+    if (requestId !== courseImageSearchId) return;
+    if (image) {
+      renderCourseImage(image, courseName, requestId);
+    } else {
+      renderCourseImageMessage(
+        "No possible course photo was found on Wikimedia Commons. You can still save the round.",
+        "empty"
+      );
+    }
+  } catch {
+    if (controller.signal.aborted || requestId !== courseImageSearchId) return;
+    renderCourseImageMessage(
+      "Could not search Wikimedia Commons right now. You can still save the round.",
+      "error"
+    );
+  } finally {
+    if (requestId === courseImageSearchId) courseImageController = null;
+  }
+}
+
+function scheduleCourseImageSearch(value) {
+  window.clearTimeout(courseImageTimer);
+  courseImageController?.abort();
+  courseImageController = null;
+  const requestId = ++courseImageSearchId;
+  const courseName = value.trim();
+  if (courseName.length < 3) {
+    courseImagePreview.replaceChildren();
+    courseImagePreview.hidden = true;
+    return;
+  }
+
+  renderCourseImageMessage("Searching Wikimedia Commons…", "loading");
+  courseImageTimer = window.setTimeout(() => {
+    loadCourseImage(courseName, requestId);
+  }, 500);
+}
+
+function clearCourseImageSearch() {
+  window.clearTimeout(courseImageTimer);
+  courseImageController?.abort();
+  courseImageController = null;
+  courseImageSearchId += 1;
+  courseImagePreview.replaceChildren();
+  courseImagePreview.hidden = true;
+}
+
+courseNameInput.addEventListener("input", () => {
+  scheduleCourseImageSearch(courseNameInput.value);
+});
 
 function renderRounds() {
   const sorted = getSortedRounds();
@@ -153,6 +269,7 @@ function showErrors(errors) {
 function resetForm() {
   form.reset();
   syncIntegerInputCache();
+  clearCourseImageSearch();
   document.querySelector("#round-id").value = "";
   document.querySelector("#form-heading").textContent = "Add a round";
   cancelEditButton.hidden = true;
@@ -188,6 +305,7 @@ function startEdit(round) {
     if (form.elements[field]) form.elements[field].value = value;
   }
   syncIntegerInputCache();
+  scheduleCourseImageSearch(courseNameInput.value);
   clearErrors();
   document.querySelector("#round-entry").scrollIntoView({ behavior: "smooth", block: "start" });
   form.elements.date.focus();
