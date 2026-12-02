@@ -1,5 +1,5 @@
 export function isInteger(value) {
-  return Number.isInteger(Number(value));
+  return /^\d+$/.test(String(value));
 }
 
 export function validateRound(values) {

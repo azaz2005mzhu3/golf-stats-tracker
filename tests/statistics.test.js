@@ -46,6 +46,16 @@ test("rejects invalid required and relational values", () => {
   assert.ok(validateRound(validRound({ holeCount: "0" })).holeCount);
 });
 
+test("rejects negative and decimal count values", () => {
+  const negative = validateRound(validRound({ fairwaysHit: "-1" }));
+  const decimal = validateRound(validRound({ totalPutts: "31.5" }));
+  const exponent = validateRound(validRound({ girCount: "1e1" }));
+
+  assert.ok(negative.fairwaysHit);
+  assert.ok(decimal.totalPutts);
+  assert.ok(exponent.girCount);
+});
+
 test("does not require 9 or 18 holes", () => {
   assert.deepEqual(validateRound(validRound({ holeCount: "12" })), {});
 });

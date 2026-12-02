@@ -113,6 +113,32 @@ function readForm() {
   return values;
 }
 
+function syncIntegerInputCache() {
+  for (const input of form.querySelectorAll('input[inputmode="numeric"]')) {
+    input.dataset.lastValidValue = input.value;
+  }
+}
+
+for (const input of form.querySelectorAll('input[inputmode="numeric"]')) {
+  input.dataset.lastValidValue = input.value;
+  input.addEventListener("beforeinput", (event) => {
+    if (event.inputType.startsWith("delete")) return;
+    const inserted = event.data ?? event.dataTransfer?.getData("text");
+    if (inserted && /\D/.test(inserted)) event.preventDefault();
+  });
+  input.addEventListener("paste", (event) => {
+    const pasted = event.clipboardData?.getData("text") ?? "";
+    if (!/^\d+$/.test(pasted)) event.preventDefault();
+  });
+  input.addEventListener("input", () => {
+    if (/^\d*$/.test(input.value)) {
+      input.dataset.lastValidValue = input.value;
+    } else {
+      input.value = input.dataset.lastValidValue ?? "";
+    }
+  });
+}
+
 function showErrors(errors) {
   clearErrors();
   for (const [field, message] of Object.entries(errors)) {
@@ -126,6 +152,7 @@ function showErrors(errors) {
 
 function resetForm() {
   form.reset();
+  syncIntegerInputCache();
   document.querySelector("#round-id").value = "";
   document.querySelector("#form-heading").textContent = "Add a round";
   cancelEditButton.hidden = true;
@@ -160,6 +187,7 @@ function startEdit(round) {
   for (const [field, value] of Object.entries(round)) {
     if (form.elements[field]) form.elements[field].value = value;
   }
+  syncIntegerInputCache();
   clearErrors();
   document.querySelector("#round-entry").scrollIntoView({ behavior: "smooth", block: "start" });
   form.elements.date.focus();
