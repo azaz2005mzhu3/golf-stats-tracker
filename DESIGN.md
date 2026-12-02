@@ -6,11 +6,11 @@
 - Show how each statistic is calculated from its stated denominator.
 - Keep saved round records visible while analysis is loading or has failed.
 - Keep AI recommendations grounded in supplied data and readable on mobile and desktop.
-- Do not add login, social features, or golf-course data API integration. Wikimedia Commons is used only for possible course photos.
+- Do not add login, social features, or golf-course API integration.
 
 ## Data model
 
-There is no existing application data model or codebase to preserve. The planned round record contains:
+The app's round record contains:
 
 | Field | Meaning |
 | --- | --- |
@@ -23,7 +23,7 @@ There is no existing application data model or codebase to preserve. The planned
 | `totalPutts` | Total putts for the round |
 | `shortPuttsMissed` | Missed putts from within five feet |
 
-The app validates values before saving. `holeCount` is a positive integer; other counts are nonnegative integers. `girCount` cannot exceed `holeCount`, and `fairwaysHit` cannot exceed `fairwayOpportunities`. Do not cap `shortPuttsMissed` at the hole count. Do not store or derive course par, total score, short-putt attempts, or a short-putt make rate in this project scope.
+The app validates values before saving. `holeCount` is 9 or 18; other counts are nonnegative integers. `girCount` and `fairwayOpportunities` cannot exceed `holeCount`, `fairwaysHit` cannot exceed `fairwayOpportunities`, and `shortPuttsMissed` cannot exceed `totalPutts`. Do not cap `shortPuttsMissed` at the hole count. Do not store or derive course par, total score, short-putt attempts, or a short-putt make rate in this project scope.
 
 ## Statistics
 
@@ -37,7 +37,6 @@ The app validates values before saving. `holeCount` is a positive integer; other
 
 1. **Empty:** Explain how to add a round. Disable **Analyze recent rounds** and prompt the user to add a round. Do not seed sample data.
 2. **Round entry:** Present the required round fields with field-specific validation. Invalid submissions preserve input and neither save nor request analysis.
-   As the user types a course name, search Wikimedia Commons after a short debounce and show one possible image with a file-page link and available creator/license attribution. The match is not guaranteed to be the named course; suggest adding a city for ambiguous names. No match or search failure must not block saving. Cancel stale searches and clear the preview when the form resets.
 3. **In use:** Show saved rounds and their individual statistics, plus statistics for the recent set. Keep the denominator visible or otherwise clear for calculated rates.
 4. **Analysis:** With saved rounds, enable **Analyze recent rounds**. Select the five most recent rounds at most, or all available if fewer than five. Show loading and prevent duplicate requests while leaving records accessible.
 5. **AI success:** Display a brief summary, up to two priorities, each priority’s supporting data, and an actionable practice suggestion. With one round, state that it cannot establish a long-term trend.
@@ -46,7 +45,7 @@ The app validates values before saving. `holeCount` is a positive integer; other
 
 ## AI boundary
 
-The app passes only the selected round data and statistics it has calculated. The AI interprets this information but does not calculate the underlying rates, invent history or trends, or diagnose swing/putting mechanics. It must not judge rounds by raw total putts when hole counts differ. The AI provider and request transport are not selected in this planning phase; choose them before implementing AI. Do not expose provider secrets in browser code.
+The app passes only the selected round data and statistics it has calculated. The AI interprets this information but does not calculate the underlying rates, invent history or trends, or diagnose swing/putting mechanics. It must not judge rounds by raw total putts when hole counts differ. The serverless function in `api/analyze.js` calls OpenRouter; `OPENROUTER_API_KEY` stays in Vercel environment settings and is never exposed in browser code.
 
 ## Persistence
 

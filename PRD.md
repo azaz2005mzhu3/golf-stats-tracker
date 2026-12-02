@@ -9,14 +9,13 @@ Help Alice Zhu record real golf-round statistics, review individual and recent p
 ### In scope
 
 - Enter and save round data.
-- Search Wikimedia Commons for a possible course photo while entering the course name, with the source and attribution shown.
 - Review saved rounds and calculated statistics for a round and for the recent set.
 - Analyze at most the five most recent saved rounds with AI when the user selects **Analyze recent rounds**.
 - Persist saved rounds in localStorage. Data is available only in the current browser and is not synced across browsers or devices.
 
 ### Out of scope
 
-- Login, social features, golf-course data APIs, or any unconfirmed feature. Wikimedia Commons is used only to search public images, not to verify course details.
+- Login, social features, golf-course APIs, or any unconfirmed feature.
 - Recording course par, total score, short-putt attempts, or calculating a short-putt make percentage.
 
 ## Round data
@@ -31,7 +30,11 @@ Each saved round contains:
 - Total putts.
 - Missed putts from within five feet.
 
-Required text fields must not be blank. Hole count must be a positive integer. Other count fields must be nonnegative integers. GIR cannot exceed the round’s hole count, and fairways hit cannot exceed applicable fairway opportunities. Missed putts within five feet are not capped by hole count. Invalid submissions show field-specific errors, preserve entered values, do not save, and do not call the AI.
+Required text fields must not be blank. Hole count must be 9 or 18. Other count fields must be nonnegative integers. GIR and applicable fairway opportunities cannot exceed the round’s hole count, and fairways hit cannot exceed applicable fairway opportunities. Missed putts within five feet cannot exceed total putts, but are not capped by hole count. Invalid submissions show field-specific errors, preserve entered values, do not save, and do not call the AI.
+
+## Decisions from the proposal
+
+- The MVP follows the proposal's 9- or 18-hole limit. Partial and alternate-length rounds are out of scope.
 
 ## Calculated statistics
 
@@ -62,7 +65,6 @@ Required text fields must not be blank. Hole count must be a positive integer. O
 6. **Error:** Simulate a model or network failure. Show an error and retry action, retain records, and show no fabricated analysis.
 7. **Long answer:** Test a clearly labeled long response on mobile and desktop; prevent viewport overflow. For a response reported as truncated, show a notice and a way to retry.
 8. **Persistence:** Save a round and refresh in the same browser. Restore the round and statistics, and disclose that localStorage is limited to that browser.
-9. **Course photo:** Enter at least three characters of a course name. Show a possible Wikimedia Commons photo with a link to its file page and available creator/license details. Clearly state that the result may not be the exact course; no result or a network failure must not block saving the round.
 
 ## AI evaluation cases
 

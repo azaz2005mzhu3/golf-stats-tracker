@@ -26,6 +26,7 @@ test("accepts a valid round and does not cap short putts", () => {
   const values = validRound({
     shortPuttsMissed: "24",
     holeCount: "9",
+    fairwayOpportunities: "7",
     girCount: "4"
   });
   assert.deepEqual(validateRound(values), {});
@@ -42,8 +43,11 @@ test("rejects invalid required and relational values", () => {
   }));
   assert.ok(errors.courseName);
   assert.ok(errors.fairwaysHit);
+  assert.ok(validateRound(validRound({ fairwayOpportunities: "19" })).fairwayOpportunities);
   assert.ok(errors.girCount);
+  assert.ok(validateRound(validRound({ shortPuttsMissed: "33" })).shortPuttsMissed);
   assert.ok(validateRound(validRound({ holeCount: "0" })).holeCount);
+  assert.ok(validateRound(validRound({ holeCount: "12" })).holeCount);
 });
 
 test("rejects negative and decimal count values", () => {
@@ -56,8 +60,14 @@ test("rejects negative and decimal count values", () => {
   assert.ok(exponent.girCount);
 });
 
-test("does not require 9 or 18 holes", () => {
-  assert.deepEqual(validateRound(validRound({ holeCount: "12" })), {});
+test("accepts standard 9- and 18-hole rounds only", () => {
+  assert.deepEqual(validateRound(validRound({
+    holeCount: "9",
+    fairwayOpportunities: "7",
+    girCount: "4"
+  })), {});
+  assert.deepEqual(validateRound(validRound({ holeCount: "18" })), {});
+  assert.ok(validateRound(validRound({ holeCount: "12" })).holeCount);
 });
 
 test("uses entered fairway denominator and normalized putts", () => {

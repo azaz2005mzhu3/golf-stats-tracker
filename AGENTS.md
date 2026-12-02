@@ -4,12 +4,13 @@
 
 - Read `PROPOSAL.md`, `PRD.md`, and `DESIGN.md` before changing the product.
 - Implement only the Golf Stats Tracker requirements documented there. Do not add login, social features, golf-course APIs, or other unconfirmed features.
-- Preserve existing code and data structures when implementation begins; inspect them before proposing changes. There is currently no application code or existing round data model.
+- Preserve the current application code and data structures; inspect them before proposing changes.
+- Do not add a course-image search or other unconfirmed features.
 
 ## Round data and statistics
 
 - A round records its date, course name, hole count, fairways hit, applicable fairway opportunities, GIR count, total putts, and missed putts from within five feet.
-- Validate the hole count as a positive integer and the other counts as nonnegative integers. Enforce GIR <= hole count and fairways hit <= applicable fairway opportunities. Do not cap missed putts within five feet by hole count.
+- Validate the hole count as 9 or 18 and the other counts as nonnegative integers. Enforce GIR <= hole count, applicable fairway opportunities <= hole count, fairways hit <= applicable fairway opportunities, and short-putt misses <= total putts. Do not cap missed putts within five feet by hole count.
 - Calculate statistics in the app. Use applicable fairway opportunities as the fairway-rate denominator and the round’s hole count as the GIR denominator. Compare putts across different hole counts using putts per hole, not raw total putts.
 - Do not derive a short-putt make rate without attempt data.
 

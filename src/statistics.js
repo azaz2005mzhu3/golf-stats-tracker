@@ -25,8 +25,8 @@ export function validateRound(values) {
     }
   }
 
-  if (!errors.holeCount && Number(values.holeCount) <= 0) {
-    errors.holeCount = "Hole count must be positive.";
+  if (!errors.holeCount && ![9, 18].includes(Number(values.holeCount))) {
+    errors.holeCount = "Hole count must be 9 or 18.";
   }
 
   for (const field of integerFields) {
@@ -35,6 +35,14 @@ export function validateRound(values) {
     }
   }
 
+  if (!errors.fairwayOpportunities && !errors.holeCount &&
+      Number(values.fairwayOpportunities) > Number(values.holeCount)) {
+    errors.fairwayOpportunities = "Fairway opportunities cannot exceed hole count.";
+  }
+  if (!errors.shortPuttsMissed && !errors.totalPutts &&
+      Number(values.shortPuttsMissed) > Number(values.totalPutts)) {
+    errors.shortPuttsMissed = "Missed putts cannot exceed total putts.";
+  }
   if (!errors.girCount && !errors.holeCount && Number(values.girCount) > Number(values.holeCount)) {
     errors.girCount = "GIR cannot exceed hole count.";
   }

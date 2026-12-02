@@ -11,10 +11,14 @@ const errorMessages = [
   [418, /could not complete the request/]
 ];
 
-async function callHandler(providerResponse) {
+async function callHandler(providerResponse, { apiKey = "test-key" } = {}) {
   const originalApiKey = process.env.OPENROUTER_API_KEY;
   const originalFetch = globalThis.fetch;
-  process.env.OPENROUTER_API_KEY = "test-key";
+  if (apiKey === null) {
+    delete process.env.OPENROUTER_API_KEY;
+  } else {
+    process.env.OPENROUTER_API_KEY = apiKey;
+  }
   globalThis.fetch = async (...args) => typeof providerResponse === "function"
     ? providerResponse(...args)
     : providerResponse;
@@ -43,6 +47,18 @@ async function callHandler(providerResponse) {
     }
   }
 }
+
+test("does not call OpenRouter when the server key is missing", async () => {
+  let providerCalled = false;
+  const result = await callHandler(async () => {
+    providerCalled = true;
+    return { ok: true, json: async () => ({}) };
+  }, { apiKey: null });
+
+  assert.equal(result.statusCode, 503);
+  assert.match(result.body.error, /server is not configured/);
+  assert.equal(providerCalled, false);
+});
 
 for (const [status, message] of errorMessages) {
   test(`returns a safe, useful error when OpenRouter responds with ${status}`, async () => {
