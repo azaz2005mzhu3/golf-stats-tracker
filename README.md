@@ -76,6 +76,14 @@ Set `OPENROUTER_API_KEY` only in Vercel environment settings or your local shell
 
 ## Tests
 
+### Developer self-test
+
+**Reported 2026-12-02:** I tested Golf Stats Tracker myself as both the developer and its intended user. I checked that the statistics count fields reject negative numbers and decimal values, since these fields represent whole-number counts. I also checked that I could find and use the main features: adding a round, viewing fairway percentage, GIR, and putts per hole, editing an existing round, requesting an AI analysis, and reading the practice recommendations. During my review, I added explanations for each data field so that users can understand what each statistic means and what they should enter. These explanations are especially useful for fairway opportunities and missed putts within five feet, which need clear definitions for the recorded statistics to be meaningful.
+
+These results reflect my own testing. They confirm the specific checks described above, rather than every possible application state. The remaining proposal-state checks and a complete automated run on the final deployed source are documented below with their actual results and dates.
+
+### Automated test suite
+
 Run the automated suite with:
 
 ```text
@@ -92,7 +100,7 @@ On 2026-12-02, the app was checked locally with mocked analysis responses: empty
 
 ### Proposal states: live verification
 
-The following checks ran against the Vercel production deployment after commit [`bcaf40a`](https://github.com/azaz2005mzhu3/golf-stats-tracker/commit/bcaf40a11e89d2a7aa4082f74364e3c6070cec14) on 2026-12-02. Browser UI states were exercised with intercepted test API responses; no OpenRouter request or real model output was part of these checks. The eight proposal AI examples still need evaluation against the deployed model.
+The following checks ran against the Vercel production deployment after commit [`93c04b1`](https://github.com/azaz2005mzhu3/golf-stats-tracker/commit/93c04b161305a0efea29a499cfe9d9df9b9cee78) on 2026-12-02. Browser UI states were exercised with intercepted test API responses; no OpenRouter request or real model output was part of these checks. The eight proposal AI examples still need evaluation against the deployed model.
 
 | Proposal state | Live result |
 | --- | --- |
@@ -109,9 +117,17 @@ The following checks ran against the Vercel production deployment after commit [
 
 ## User test
 
-**Status: pending.** Alice or another human tester still needs to try the updated live app while observed and without help. Record the date, tester, device/browser, attempted task, where they hesitated or got stuck, and their feedback. Do not fill in a result until the session actually happens.
+**Status: pending; no independent user session has taken place yet.** I built this application for myself, so my own experience is documented separately under **Tests** and is not being presented as an independent user test.
 
-**Follow-up change from the user test:** pending the real observation and any resulting fix. Add the specific commit link and explain how its change addresses the observed sticking point after that commit exists.
+Before the final submission, I will invite someone who has not worked on the project to try the [live website](https://golf-stats-tracker-azaz2005mzhu3.vercel.app/). I will ask them to use it as they normally would, while I observe quietly and do not explain the controls, define golf terms, or suggest what to click. This should show whether the form and the in-app data guide are understandable without help.
+
+During the session, I will note the date, device and browser, the tasks the tester attempts, which tasks they complete, where they pause or seem uncertain, and any comments they make. In particular, I will observe whether they can enter a round, understand the fairway opportunities and missed-putt fields, interpret the displayed statistics, edit a saved round, and make sense of the AI practice recommendations. I will record what actually happens rather than filling in expected or invented results.
+
+Afterward, I will review the observations and make at least one focused improvement based on a real point of confusion or difficulty. I will rerun the full test suite with `npm test` after that code change, record the actual result, and link the resulting commit below with a short explanation of how it addresses the tester's feedback.
+
+**Observed results:** pending the independent session.
+
+**Follow-up change and commit:** pending the observation and resulting fix.
 
 ## Required question
 
