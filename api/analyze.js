@@ -45,7 +45,8 @@ export default async function handler(request, response) {
           { role: "system", content: SYSTEM_PROMPT },
           { role: "user", content: JSON.stringify({ rounds }) }
         ],
-        max_tokens: 700
+        reasoning: { effort: "low" },
+        max_tokens: 1200
       })
     });
 
@@ -76,10 +77,27 @@ export default async function handler(request, response) {
     }
 
     const choice = providerData?.choices?.[0];
-    const analysis = choice?.message?.content;
-    if (!analysis || typeof analysis !== "string") {
+    const content = choice?.message?.content;
+    const analysis = typeof content === "string"
+      ? content.trim()
+      : Array.isArray(content)
+        ? content
+          .filter((part) => part?.type === "text" && typeof part.text === "string")
+          .map((part) => part.text)
+          .join("\n")
+          .trim()
+        : "";
+    if (!analysis) {
+      console.error("OpenRouter response contained no analysis text.", {
+        model,
+        finishReason: choice?.finish_reason,
+        hasReasoning: typeof choice?.message?.reasoning === "string"
+          && choice.message.reasoning.length > 0
+      });
       return response.status(502).json({
-        error: "The AI provider returned no analysis. Please retry."
+        error: choice?.finish_reason === "length"
+          ? "The AI provider reached its response limit before producing an answer. Please retry."
+          : "The AI provider returned no analysis text. Please retry."
       });
     }
     const truncated = choice.finish_reason === "length";
